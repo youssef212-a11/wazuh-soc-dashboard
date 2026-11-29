@@ -1,0 +1,26 @@
+services:
+  soc-dashboard:
+    build: .
+    container_name: wazuh-soc-dashboard
+    env_file: .env
+    environment:
+      WAZUH_INDEXER_VERIFY_TLS: /certs/root-ca.pem
+    volumes:
+      # Wazuh's CA (wazuh-docker: config/wazuh_indexer_ssl_certs/root-ca.pem)
+      - ./certs/root-ca.pem:/certs/root-ca.pem:ro
+    ports:
+      # bound to localhost: publish through a TLS reverse proxy, not directly
+      - "127.0.0.1:8080:8080"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    pids_limit: 128
+    restart: unless-stopped
+    # If Wazuh runs via the official wazuh-docker single-node compose, join its network:
+    # networks: [wazuh]
+# networks:
+#   wazuh:
+#     external: true
+#     name: single-node_default

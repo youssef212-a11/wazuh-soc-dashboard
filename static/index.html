@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wazuh SOC Dashboard</title>
+<script src="/static/vendor/chart.umd.min.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+  --series-1: #257de0; --wash: rgba(37,125,224,0.08);
+  --sev-low: #6aabf1; --sev-medium: #fbb315; --sev-high: #f18a59; --sev-critical: #dc3c3d;
+  --good: #0aac23; --good-text: #006c10;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+    --series-1: #338ced; --wash: rgba(51,140,237,0.14); --good-text: #53c556;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+  --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+  --series-1: #338ced; --wash: rgba(51,140,237,0.14); --good-text: #53c556;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { position: sticky; top: 0; z-index: 5; background: var(--surface); border-bottom: 1px solid var(--border); }
+.bar { max-width: 1440px; margin: 0 auto; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+h1 { font-size: 17px; margin: 0; font-weight: 650; display: flex; align-items: center; gap: 8px; }
+.badge { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--border); color: var(--ink-2); }
+.badge.live { color: var(--good-text); }
+.spacer { flex: 1; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: transparent; color: var(--ink-2); padding: 6px 10px; font: inherit; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--wash); color: var(--ink); font-weight: 600; }
+select, input[type=search], .btn { font: inherit; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; }
+.btn { cursor: pointer; }
+.btn:hover, .seg button:hover { background: var(--wash); }
+.muted { color: var(--ink-2); font-size: 12px; }
+main { max-width: 1440px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+.kpi .label { color: var(--ink-2); font-size: 12px; display: flex; align-items: center; gap: 6px; }
+.kpi .value { font-size: 28px; font-weight: 650; margin-top: 4px; }
+.kpi .sub { color: var(--ink-2); font-size: 12px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 1100px) { .grid-3 { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 760px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } .kpi .value { font-size: 24px; } }
+h2 { font-size: 14px; margin: 0 0 2px; font-weight: 650; }
+.card .hint { color: var(--ink-2); font-size: 12px; margin-bottom: 10px; }
+.chart { position: relative; height: 260px; }
+.chart.tall { height: 300px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--ink-2); margin-bottom: 8px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; color: var(--ink-2); font-weight: 600; font-size: 12px; padding: 6px 8px; border-bottom: 1px solid var(--axis); white-space: nowrap; }
+td { padding: 7px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr.click { cursor: pointer; }
+tr.click:hover td { background: var(--wash); }
+.sev { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pill { font-size: 11px; padding: 1px 7px; border-radius: 99px; border: 1px solid var(--border); color: var(--ink-2); white-space: nowrap; }
+.log { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-all;
+  background: var(--page); border-radius: 8px; padding: 10px; margin: 0; color: var(--ink); }
+.status { display: inline-flex; align-items: center; gap: 6px; }
+.err { background: var(--surface); border: 1px solid var(--sev-critical); border-radius: 12px; padding: 12px 16px; display: none; }
+.section-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.posture-ok { color: var(--good-text); font-weight: 600; }
+.trunc { max-width: 420px; overflow: hidden; text-overflow: ellipsis; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/></svg>
+      Wazuh SOC Dashboard <span id="mode" class="badge">…</span></h1>
+    <span id="mgr" class="muted"></span>
+    <div class="spacer"></div>
+    <div class="filters">
+      <div class="seg" id="range" role="group" aria-label="Time range">
+        <button data-v="1h">1h</button><button data-v="24h" aria-pressed="true">24h</button><button data-v="7d">7d</button><button data-v="30d">30d</button>
+      </div>
+      <select id="agent" aria-label="Agent"><option value="">All agents</option></select>
+      <select id="minlevel" aria-label="Minimum rule level">
+        <option value="0">All levels</option><option value="7">Level ≥ 7 (medium+)</option>
+        <option value="12">Level ≥ 12 (high+)</option><option value="15">Level ≥ 15 (critical)</option>
+      </select>
+      <select id="refresh" aria-label="Auto refresh">
+        <option value="0">Auto-refresh off</option><option value="30" selected>Every 30s</option><option value="60">Every 60s</option><option value="300">Every 5m</option>
+      </select>
+      <button class="btn" id="reload" title="Refresh now">↻</button>
+      <button class="btn" id="theme" title="Toggle theme">◐</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="err" id="err"></div>
+
+  <section class="card" id="posture" hidden>
+    <div class="section-head"><div><h2>Security posture</h2><div class="hint" style="margin:0">Configuration checks for this dashboard's connection to Wazuh</div></div>
+      <span class="pill" id="posture-count"></span></div>
+    <div class="tbl-wrap"><table id="t-posture"></table></div>
+  </section>
+
+  <section class="kpis" aria-label="Key metrics">
+    <div class="card kpi"><div class="label">Total alerts</div><div class="value" id="k-total">–</div><div class="sub" id="k-total-sub"></div></div>
+    <div class="card kpi"><div class="label"><span class="dot" style="background:var(--sev-critical)"></span>Critical (≥15)</div><div class="value" id="k-crit">–</div><div class="sub">rule level 15+</div></div>
+    <div class="card kpi"><div class="label"><span class="dot" style="background:var(--sev-high)"></span>High (12–14)</div><div class="value" id="k-high">–</div><div class="sub">rule level 12–14</div></div>
+    <div class="card kpi"><div class="label">Auth failures</div><div class="value" id="k-auth">–</div><div class="sub">authentication_failed</div></div>
+    <div class="card kpi"><div class="label"><span class="dot" style="background:var(--good)"></span>Active agents</div><div class="value" id="k-agents">–</div><div class="sub" id="k-agents-sub"></div></div>
+    <div class="card kpi"><div class="label"><span class="dot" style="background:var(--sev-critical)"></span>Critical CVEs</div><div class="value" id="k-vuln">–</div><div class="sub" id="k-vuln-sub"></div></div>
+  </section>
+
+  <section class="card">
+    <h2>Alerts over time</h2>
+    <div class="hint">Stacked by Wazuh rule-level severity band</div>
+    <div class="legend" id="sev-legend"></div>
+    <div class="chart tall"><canvas id="c-timeline" aria-label="Alerts over time by severity"></canvas></div>
+  </section>
+
+  <section class="grid-3">
+    <div class="card"><h2>MITRE ATT&amp;CK tactics</h2><div class="hint">Alerts per tactic</div><div class="chart"><canvas id="c-tactics"></canvas></div></div>
+    <div class="card"><h2>Top agents</h2><div class="hint">Alerts per agent</div><div class="chart"><canvas id="c-agents"></canvas></div></div>
+    <div class="card"><h2>Vulnerabilities by severity</h2><div class="hint" id="vuln-hint">Vulnerability detector states</div><div class="chart"><canvas id="c-vulns"></canvas></div></div>
+  </section>
+
+  <section class="grid-3">
+    <div class="card"><h2>Top rules</h2><div class="hint">Most frequent rule IDs</div><div class="tbl-wrap"><table id="t-rules"></table></div></div>
+    <div class="card"><h2>MITRE techniques</h2><div class="hint">Most observed techniques</div><div class="tbl-wrap"><table id="t-tech"></table></div></div>
+    <div class="card"><h2>Top source IPs</h2><div class="hint">data.srcip</div><div class="tbl-wrap"><table id="t-ips"></table></div></div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card"><h2>Top CVEs</h2><div class="hint">Affected agents per CVE</div><div class="tbl-wrap"><table id="t-cves"></table></div></div>
+    <div class="card"><h2>Rule groups</h2><div class="hint">Alerts per rule group</div><div class="chart"><canvas id="c-groups"></canvas></div></div>
+  </section>
+
+  <section class="card">
+    <div class="section-head"><div><h2>Agents</h2><div class="hint" style="margin:0" id="agents-hint"></div></div>
+      <select id="agent-status" aria-label="Agent status filter"><option value="">All statuses</option><option>active</option><option>disconnected</option><option>never_connected</option><option>pending</option></select></div>
+    <div class="tbl-wrap"><table id="t-agentlist"></table></div>
+  </section>
+
+  <section class="card">
+    <div class="section-head"><div><h2>Recent alerts</h2><div class="hint" style="margin:0">Click a row for the full log</div></div>
+      <input type="search" id="q" placeholder="Search description, agent, rule, IP…" style="min-width:260px"></div>
+    <div class="tbl-wrap" style="max-height:640px;overflow-y:auto"><table id="t-alerts"></table></div>
+  </section>
+</main>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
