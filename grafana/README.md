@@ -2,6 +2,9 @@
 
 `dashboards/wazuh-soc.json` is a Grafana dashboard (25 panels) that reads **Wazuh alerts straight from the Wazuh indexer**. It can also show agents, vulnerabilities and the security posture from this project's backend.
 
+![Grafana dashboard preview](../docs/grafana-preview.png)
+*Preview with demo data, rendered from the dashboard JSON layout (not a live Grafana screenshot).*
+
 | Section | Panels | Data source |
 |---|---|---|
 | Overview | Total, critical, high, auth failures, file-integrity, rootcheck/malware | Wazuh indexer (OpenSearch plugin) |
