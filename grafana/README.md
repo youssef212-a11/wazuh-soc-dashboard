@@ -21,7 +21,11 @@ Requirements: Grafana **10.4+**, plugin `grafana-opensearch-datasource`, and plu
 
 ## Option 0: You already use the "Wazuh" plugin (armanfeyzi-wazuh-datasource)
 
-Use **`dashboards/wazuh-soc-plugin.json`** (33 panels). It runs entirely on that data source, so no OpenSearch or Infinity setup is needed.
+Use **`dashboards/wazuh-soc-plugin.json`** (39 panels).
+
+![Servers with issues section (preview, sample data)](../docs/grafana-plugin-issues-preview.png)
+*Preview of the "Servers with issues" section with sample data (not a live Grafana screenshot).*
+ It runs entirely on that data source, so no OpenSearch or Infinity setup is needed.
 
 1. In Grafana go to *Dashboards → New → Import → Upload dashboard JSON file* and pick `grafana/dashboards/wazuh-soc-plugin.json`. Click **Import**.
 2. At the top of the dashboard, the **Wazuh** selector picks your Wazuh data source (e.g. `armanfeyzi-wazuh-datasource`) automatically. **Agent** filters every panel.
@@ -30,6 +34,10 @@ Use **`dashboards/wazuh-soc-plugin.json`** (33 panels). It runs entirely on that
 |---|---|
 | Overview | Total, critical, high, medium alerts, auth failures, FIM events, open vulnerabilities, active agents |
 | Timeline | Alerts over time stacked by severity |
+| **Servers with issues** | One row per server: agent status, worst alert level, number of serious alerts (level 10+), **the issues detected**, last serious alert, critical/high CVEs, lowest SCA score. Click a server to filter the dashboard |
+| **Issue details** | Per server and rule: what happened, level, how many times, first and last seen, category |
+| **What to patch** | Critical and high vulnerabilities per server and package, with the installed version and CVE IDs |
+| **Disconnected servers / Failing compliance** | Agents not reporting (no events collected), and SCA policies scoring under 70% |
 | Threats | Top agents, alerts by rule level, rule group combinations, top rules |
 | Recent alerts | Newest 200 alerts at level 7+ |
 | Agents | By status, by OS, full inventory with coloured status |

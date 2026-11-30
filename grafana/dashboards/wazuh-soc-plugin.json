@@ -784,7 +784,7 @@
     },
     {
       "type": "row",
-      "title": "Threats (newest 1000 alerts in range)",
+      "title": "Servers with issues",
       "id": 11,
       "collapsed": false,
       "gridPos": {
@@ -792,6 +792,1104 @@
         "w": 24,
         "x": 0,
         "y": 13
+      },
+      "panels": []
+    },
+    {
+      "type": "table",
+      "title": "Servers with issues: one row per server",
+      "description": "Status from the manager API; serious alerts (level 10+, newest 1000) with the rules that fired; critical/high CVEs (up to 1000 findings); lowest SCA compliance score. Click a server name to filter the dashboard.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "armanfeyzi-wazuh-datasource",
+            "uid": "${ds}"
+          },
+          "dataType": "agents",
+          "format": "table",
+          "limit": 1000
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "armanfeyzi-wazuh-datasource",
+            "uid": "${ds}"
+          },
+          "dataType": "alerts",
+          "format": "table",
+          "filters": {
+            "agentNames": [
+              "${agent:csv}"
+            ],
+            "ruleLevelMin": 10
+          },
+          "limit": 1000
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "armanfeyzi-wazuh-datasource",
+            "uid": "${ds}"
+          },
+          "dataType": "vulnerabilities",
+          "format": "table",
+          "filters": {
+            "agentNames": [
+              "${agent:csv}"
+            ],
+            "severity": [
+              "Critical",
+              "High"
+            ]
+          },
+          "limit": 1000
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "armanfeyzi-wazuh-datasource",
+            "uid": "${ds}"
+          },
+          "dataType": "sca",
+          "format": "table",
+          "filters": {
+            "agentNames": [
+              "${agent:csv}"
+            ]
+          },
+          "limit": 1000
+        }
+      ],
+      "transformations": [
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "agent": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "status": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "host_ip": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "os": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "last_keepalive": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "rule_id": {
+                "aggregations": [
+                  "count"
+                ],
+                "operation": "aggregate"
+              },
+              "severity_level": {
+                "aggregations": [
+                  "max"
+                ],
+                "operation": "aggregate"
+              },
+              "rule_description": {
+                "aggregations": [
+                  "uniqueValues"
+                ],
+                "operation": "aggregate"
+              },
+              "Time": {
+                "aggregations": [
+                  "max"
+                ],
+                "operation": "aggregate"
+              },
+              "cve": {
+                "aggregations": [
+                  "count"
+                ],
+                "operation": "aggregate"
+              },
+              "score": {
+                "aggregations": [
+                  "min"
+                ],
+                "operation": "aggregate"
+              }
+            }
+          }
+        },
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "agent",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "agent": 0,
+              "status": 1,
+              "severity_level (max)": 2,
+              "rule_id (count)": 3,
+              "rule_description (uniqueValues)": 4,
+              "Time (max)": 5,
+              "cve (count)": 6,
+              "score (min)": 7,
+              "host_ip": 8,
+              "os": 9,
+              "last_keepalive": 10
+            },
+            "renameByName": {
+              "agent": "Server",
+              "status": "Agent status",
+              "severity_level (max)": "Worst level",
+              "rule_id (count)": "Serious alerts",
+              "rule_description (uniqueValues)": "Issues detected",
+              "Time (max)": "Last serious alert",
+              "cve (count)": "Critical/High CVEs",
+              "score (min)": "Lowest SCA %",
+              "host_ip": "IP",
+              "os": "OS",
+              "last_keepalive": "Last keep-alive"
+            }
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        },
+        "sortBy": [
+          {
+            "displayName": "Worst level",
+            "desc": true
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Server"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Show only this server",
+                    "url": "/d/wazuh-soc-plugin?var-agent=${__value.raw}&${__url_time_range}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Worst level"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#6aabf1",
+                      "value": null
+                    },
+                    {
+                      "color": "#fbb315",
+                      "value": 7
+                    },
+                    {
+                      "color": "#f18a59",
+                      "value": 12
+                    },
+                    {
+                      "color": "#dc3c3d",
+                      "value": 15
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Agent status"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "active": {
+                        "color": "#0aac23",
+                        "index": 0
+                      },
+                      "disconnected": {
+                        "color": "#dc3c3d",
+                        "index": 1
+                      },
+                      "never_connected": {
+                        "color": "#9c9c9c",
+                        "index": 2
+                      },
+                      "pending": {
+                        "color": "#fbb315",
+                        "index": 3
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Issues detected"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 520
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto",
+                  "wrapText": true
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Critical/High CVEs"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "text",
+                      "value": null
+                    },
+                    {
+                      "color": "#f18a59",
+                      "value": 1
+                    },
+                    {
+                      "color": "#dc3c3d",
+                      "value": 20
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Lowest SCA %"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#dc3c3d",
+                      "value": null
+                    },
+                    {
+                      "color": "#fbb315",
+                      "value": 50
+                    },
+                    {
+                      "color": "#0aac23",
+                      "value": 80
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "id": 12,
+      "gridPos": {
+        "h": 11,
+        "w": 24,
+        "x": 0,
+        "y": 14
+      },
+      "datasource": {
+        "type": "armanfeyzi-wazuh-datasource",
+        "uid": "${ds}"
+      }
+    },
+    {
+      "type": "table",
+      "title": "Issue details: what happened on which server",
+      "description": "Every distinct problem (rule) per server at level 7+, how often it fired and when it was last seen. Computed in Grafana from the newest 1000 alerts in the time range (plugin limit).",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "armanfeyzi-wazuh-datasource",
+            "uid": "${ds}"
+          },
+          "dataType": "alerts",
+          "format": "table",
+          "filters": {
+            "agentNames": [
+              "${agent:csv}"
+            ],
+            "ruleLevelMin": 7
+          },
+          "limit": 1000
+        }
+      ],
+      "transformations": [
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "agent": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "rule_id": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "rule_description": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "rule_groups": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "severity_level": {
+                "aggregations": [
+                  "max"
+                ],
+                "operation": "aggregate"
+              },
+              "agent_id": {
+                "aggregations": [
+                  "count"
+                ],
+                "operation": "aggregate"
+              },
+              "Time": {
+                "aggregations": [
+                  "min",
+                  "max"
+                ],
+                "operation": "aggregate"
+              }
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "agent": 0,
+              "severity_level (max)": 1,
+              "rule_description": 2,
+              "agent_id (count)": 3,
+              "Time (min)": 4,
+              "Time (max)": 5,
+              "rule_id": 6,
+              "rule_groups": 7
+            },
+            "renameByName": {
+              "agent": "Server",
+              "severity_level (max)": "Level",
+              "rule_description": "Issue",
+              "agent_id (count)": "Times",
+              "Time (min)": "First seen",
+              "Time (max)": "Last seen",
+              "rule_id": "Rule",
+              "rule_groups": "Category"
+            }
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        },
+        "sortBy": [
+          {
+            "displayName": "Level",
+            "desc": true
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Server"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Show only this server",
+                    "url": "/d/wazuh-soc-plugin?var-agent=${__value.raw}&${__url_time_range}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Level"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#6aabf1",
+                      "value": null
+                    },
+                    {
+                      "color": "#fbb315",
+                      "value": 7
+                    },
+                    {
+                      "color": "#f18a59",
+                      "value": 12
+                    },
+                    {
+                      "color": "#dc3c3d",
+                      "value": 15
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Issue"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 420
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Rule"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Rule documentation search",
+                    "url": "https://www.google.com/search?q=wazuh+rule+${__value.raw}",
+                    "targetBlank": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "id": 13,
+      "gridPos": {
+        "h": 12,
+        "w": 14,
+        "x": 0,
+        "y": 25
+      },
+      "datasource": {
+        "type": "armanfeyzi-wazuh-datasource",
+        "uid": "${ds}"
+      }
+    },
+    {
+      "type": "table",
+      "title": "What to patch: vulnerable packages per server",
+      "description": "Critical and high vulnerabilities grouped by server and package (up to 1000 findings). Upgrade the package to fix them.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "armanfeyzi-wazuh-datasource",
+            "uid": "${ds}"
+          },
+          "dataType": "vulnerabilities",
+          "format": "table",
+          "filters": {
+            "agentNames": [
+              "${agent:csv}"
+            ],
+            "severity": [
+              "Critical",
+              "High"
+            ]
+          },
+          "limit": 1000
+        }
+      ],
+      "transformations": [
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "agent": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "package": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "package_version": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "severity": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "cve": {
+                "aggregations": [
+                  "count",
+                  "uniqueValues"
+                ],
+                "operation": "aggregate"
+              }
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "agent": 0,
+              "severity": 1,
+              "package": 2,
+              "package_version": 3,
+              "cve (count)": 4,
+              "cve (uniqueValues)": 5
+            },
+            "renameByName": {
+              "agent": "Server",
+              "severity": "Severity",
+              "package": "Package",
+              "package_version": "Installed version",
+              "cve (count)": "CVEs",
+              "cve (uniqueValues)": "CVE IDs"
+            }
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        },
+        "sortBy": [
+          {
+            "displayName": "CVEs",
+            "desc": true
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Server"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Show only this server",
+                    "url": "/d/wazuh-soc-plugin?var-agent=${__value.raw}&${__url_time_range}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Severity"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Critical": {
+                        "color": "#dc3c3d",
+                        "index": 0
+                      },
+                      "High": {
+                        "color": "#f18a59",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CVE IDs"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto",
+                  "wrapText": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "id": 14,
+      "gridPos": {
+        "h": 12,
+        "w": 10,
+        "x": 14,
+        "y": 25
+      },
+      "datasource": {
+        "type": "armanfeyzi-wazuh-datasource",
+        "uid": "${ds}"
+      }
+    },
+    {
+      "type": "table",
+      "title": "Disconnected servers",
+      "description": "Agents that are not reporting. Their security events are NOT being collected.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "armanfeyzi-wazuh-datasource",
+            "uid": "${ds}"
+          },
+          "dataType": "agents",
+          "format": "table",
+          "limit": 1000
+        }
+      ],
+      "transformations": [
+        {
+          "id": "filterByValue",
+          "options": {
+            "type": "exclude",
+            "match": "any",
+            "filters": [
+              {
+                "fieldName": "status",
+                "config": {
+                  "id": "equal",
+                  "options": {
+                    "value": "active"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "os_version": true,
+              "wazuh_version": true
+            },
+            "renameByName": {
+              "agent_id": "ID",
+              "agent": "Server",
+              "status": "Status",
+              "host_ip": "IP",
+              "os": "OS",
+              "last_keepalive": "Last seen"
+            }
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        },
+        "sortBy": [
+          {
+            "displayName": "Last seen",
+            "desc": false
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "disconnected": {
+                        "color": "#dc3c3d",
+                        "index": 0
+                      },
+                      "never_connected": {
+                        "color": "#9c9c9c",
+                        "index": 1
+                      },
+                      "pending": {
+                        "color": "#fbb315",
+                        "index": 2
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "id": 15,
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 37
+      },
+      "datasource": {
+        "type": "armanfeyzi-wazuh-datasource",
+        "uid": "${ds}"
+      }
+    },
+    {
+      "type": "table",
+      "title": "Failing compliance (SCA below 70%)",
+      "description": "Security Configuration Assessment policies with a score under 70%: open the Wazuh dashboard's SCA view for the failed checks and their remediation.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "armanfeyzi-wazuh-datasource",
+            "uid": "${ds}"
+          },
+          "dataType": "sca",
+          "format": "table",
+          "filters": {
+            "agentNames": [
+              "${agent:csv}"
+            ]
+          },
+          "limit": 1000
+        }
+      ],
+      "transformations": [
+        {
+          "id": "filterByValue",
+          "options": {
+            "type": "include",
+            "match": "any",
+            "filters": [
+              {
+                "fieldName": "score",
+                "config": {
+                  "id": "lower",
+                  "options": {
+                    "value": 70
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "agent_id": true,
+              "policy_id": true,
+              "description": true
+            },
+            "renameByName": {
+              "agent": "Server",
+              "policy": "Policy",
+              "score": "Score %",
+              "pass": "Passed",
+              "fail": "Failed",
+              "total_checks": "Checks",
+              "end_scan": "Last scan"
+            }
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        },
+        "sortBy": [
+          {
+            "displayName": "Score %",
+            "desc": false
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Server"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Show only this server",
+                    "url": "/d/wazuh-soc-plugin?var-agent=${__value.raw}&${__url_time_range}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Score %"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#dc3c3d",
+                      "value": null
+                    },
+                    {
+                      "color": "#fbb315",
+                      "value": 50
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "id": 16,
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 37
+      },
+      "datasource": {
+        "type": "armanfeyzi-wazuh-datasource",
+        "uid": "${ds}"
+      }
+    },
+    {
+      "type": "row",
+      "title": "Threats (newest 1000 alerts in range)",
+      "id": 17,
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 44
       },
       "panels": []
     },
@@ -884,12 +1982,12 @@
         },
         "overrides": []
       },
-      "id": 12,
+      "id": 18,
       "gridPos": {
         "h": 9,
         "w": 8,
         "x": 0,
-        "y": 14
+        "y": 45
       },
       "datasource": {
         "type": "armanfeyzi-wazuh-datasource",
@@ -985,12 +2083,12 @@
         },
         "overrides": []
       },
-      "id": 13,
+      "id": 19,
       "gridPos": {
         "h": 9,
         "w": 8,
         "x": 8,
-        "y": 14
+        "y": 45
       },
       "datasource": {
         "type": "armanfeyzi-wazuh-datasource",
@@ -1086,12 +2184,12 @@
         },
         "overrides": []
       },
-      "id": 14,
+      "id": 20,
       "gridPos": {
         "h": 9,
         "w": 8,
         "x": 16,
-        "y": 14
+        "y": 45
       },
       "datasource": {
         "type": "armanfeyzi-wazuh-datasource",
@@ -1269,12 +2367,12 @@
           }
         ]
       },
-      "id": 15,
+      "id": 21,
       "gridPos": {
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 23
+        "y": 54
       },
       "datasource": {
         "type": "armanfeyzi-wazuh-datasource",
@@ -1284,13 +2382,13 @@
     {
       "type": "row",
       "title": "Recent alerts",
-      "id": 16,
+      "id": 22,
       "collapsed": false,
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 33
+        "y": 64
       },
       "panels": []
     },
@@ -1415,12 +2513,12 @@
           }
         ]
       },
-      "id": 17,
+      "id": 23,
       "gridPos": {
         "h": 11,
         "w": 24,
         "x": 0,
-        "y": 34
+        "y": 65
       },
       "datasource": {
         "type": "armanfeyzi-wazuh-datasource",
@@ -1430,13 +2528,13 @@
     {
       "type": "row",
       "title": "Agents",
-      "id": 18,
+      "id": 24,
       "collapsed": false,
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 45
+        "y": 76
       },
       "panels": []
     },
@@ -1524,12 +2622,12 @@
         },
         "overrides": []
       },
-      "id": 19,
+      "id": 25,
       "gridPos": {
         "h": 8,
         "w": 6,
         "x": 0,
-        "y": 46
+        "y": 77
       },
       "datasource": {
         "type": "armanfeyzi-wazuh-datasource",
@@ -1620,12 +2718,12 @@
         },
         "overrides": []
       },
-      "id": 20,
+      "id": 26,
       "gridPos": {
         "h": 8,
         "w": 6,
         "x": 6,
-        "y": 46
+        "y": 77
       },
       "datasource": {
         "type": "armanfeyzi-wazuh-datasource",
@@ -1726,12 +2824,12 @@
           }
         ]
       },
-      "id": 21,
+      "id": 27,
       "gridPos": {
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 46
+        "y": 77
       },
       "datasource": {
         "type": "armanfeyzi-wazuh-datasource",
@@ -1741,13 +2839,13 @@
     {
       "type": "row",
       "title": "Vulnerabilities",
-      "id": 22,
+      "id": 28,
       "collapsed": false,
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 54
+        "y": 85
       },
       "panels": []
     },
@@ -1802,12 +2900,12 @@
         },
         "overrides": []
       },
-      "id": 23,
+      "id": 29,
       "gridPos": {
         "h": 4,
         "w": 3,
         "x": 0,
-        "y": 55
+        "y": 86
       },
       "datasource": {
         "type": "armanfeyzi-wazuh-datasource",
@@ -1865,12 +2963,12 @@
         },
         "overrides": []
       },
-      "id": 24,
+      "id": 30,
       "gridPos": {
         "h": 4,
         "w": 3,
         "x": 3,
-        "y": 55
+        "y": 86
       },
       "datasource": {
         "type": "armanfeyzi-wazuh-datasource",
@@ -1928,12 +3026,12 @@
         },
         "overrides": []
       },
-      "id": 25,
+      "id": 31,
       "gridPos": {
         "h": 4,
         "w": 3,
         "x": 6,
-        "y": 55
+        "y": 86
       },
       "datasource": {
         "type": "armanfeyzi-wazuh-datasource",
@@ -1991,12 +3089,12 @@
         },
         "overrides": []
       },
-      "id": 26,
+      "id": 32,
       "gridPos": {
         "h": 4,
         "w": 3,
         "x": 9,
-        "y": 55
+        "y": 86
       },
       "datasource": {
         "type": "armanfeyzi-wazuh-datasource",
@@ -2048,12 +3146,12 @@
         },
         "overrides": []
       },
-      "id": 27,
+      "id": 33,
       "gridPos": {
         "h": 4,
         "w": 12,
         "x": 12,
-        "y": 55
+        "y": 86
       },
       "datasource": {
         "type": "armanfeyzi-wazuh-datasource",
@@ -2215,12 +3313,12 @@
           }
         ]
       },
-      "id": 28,
+      "id": 34,
       "gridPos": {
         "h": 10,
         "w": 14,
         "x": 0,
-        "y": 59
+        "y": 90
       },
       "datasource": {
         "type": "armanfeyzi-wazuh-datasource",
@@ -2316,12 +3414,12 @@
         },
         "overrides": []
       },
-      "id": 29,
+      "id": 35,
       "gridPos": {
         "h": 10,
         "w": 10,
         "x": 14,
-        "y": 59
+        "y": 90
       },
       "datasource": {
         "type": "armanfeyzi-wazuh-datasource",
@@ -2331,13 +3429,13 @@
     {
       "type": "row",
       "title": "File integrity & compliance",
-      "id": 30,
+      "id": 36,
       "collapsed": false,
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 69
+        "y": 100
       },
       "panels": []
     },
@@ -2386,12 +3484,12 @@
         },
         "overrides": []
       },
-      "id": 31,
+      "id": 37,
       "gridPos": {
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 70
+        "y": 101
       },
       "datasource": {
         "type": "armanfeyzi-wazuh-datasource",
@@ -2461,12 +3559,12 @@
         },
         "overrides": []
       },
-      "id": 32,
+      "id": 38,
       "gridPos": {
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 70
+        "y": 101
       },
       "datasource": {
         "type": "armanfeyzi-wazuh-datasource",
@@ -2590,12 +3688,12 @@
           }
         ]
       },
-      "id": 33,
+      "id": 39,
       "gridPos": {
         "h": 9,
         "w": 24,
         "x": 0,
-        "y": 78
+        "y": 109
       },
       "datasource": {
         "type": "armanfeyzi-wazuh-datasource",

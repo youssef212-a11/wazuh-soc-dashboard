@@ -144,6 +144,135 @@ place({"type": "timeseries", "title": "Alerts over time by severity",
       0, 24, 8)
 _y += 8
 
+# ================================================================= Servers with issues
+AGENT_LINK = {"matcher": {"id": "byName", "options": "Server"}, "properties": [{"id": "links", "value": [
+    {"title": "Show only this server", "url": "/d/wazuh-soc-plugin?var-agent=${__value.raw}&${__url_time_range}"}]}]}
+row("Servers with issues")
+place(table(
+    "Servers with issues: one row per server",
+    [t("agents", "table", "A", limit=1000),
+     t("alerts", "table", "B", limit=1000, ruleLevelMin=10),
+     t("vulnerabilities", "table", "C", limit=1000, severity=["Critical", "High"]),
+     t("sca", "table", "D", limit=1000)],
+    "Status from the manager API; serious alerts (level 10+, newest 1000) with the rules that fired; "
+    "critical/high CVEs (up to 1000 findings); lowest SCA compliance score. Click a server name to filter the dashboard.",
+    transformations=[
+        {"id": "groupBy", "options": {"fields": {
+            "agent": {"aggregations": [], "operation": "groupby"},
+            "status": {"aggregations": [], "operation": "groupby"},
+            "host_ip": {"aggregations": [], "operation": "groupby"},
+            "os": {"aggregations": [], "operation": "groupby"},
+            "last_keepalive": {"aggregations": [], "operation": "groupby"},
+            "rule_id": {"aggregations": ["count"], "operation": "aggregate"},
+            "severity_level": {"aggregations": ["max"], "operation": "aggregate"},
+            "rule_description": {"aggregations": ["uniqueValues"], "operation": "aggregate"},
+            "Time": {"aggregations": ["max"], "operation": "aggregate"},
+            "cve": {"aggregations": ["count"], "operation": "aggregate"},
+            "score": {"aggregations": ["min"], "operation": "aggregate"}}}},
+        {"id": "joinByField", "options": {"byField": "agent", "mode": "outer"}},
+        {"id": "organize", "options": {
+            "indexByName": {"agent": 0, "status": 1, "severity_level (max)": 2, "rule_id (count)": 3,
+                            "rule_description (uniqueValues)": 4, "Time (max)": 5, "cve (count)": 6,
+                            "score (min)": 7, "host_ip": 8, "os": 9, "last_keepalive": 10},
+            "renameByName": {"agent": "Server", "status": "Agent status", "severity_level (max)": "Worst level",
+                             "rule_id (count)": "Serious alerts", "rule_description (uniqueValues)": "Issues detected",
+                             "Time (max)": "Last serious alert", "cve (count)": "Critical/High CVEs",
+                             "score (min)": "Lowest SCA %", "host_ip": "IP", "os": "OS",
+                             "last_keepalive": "Last keep-alive"}}}],
+    overrides=[AGENT_LINK, level_colors("Worst level"),
+               color_text("Agent status", {"active": GREEN, "disconnected": RED, "never_connected": GREY, "pending": YELLOW}),
+               {"matcher": {"id": "byName", "options": "Issues detected"}, "properties": [
+                   {"id": "custom.width", "value": 520}, {"id": "custom.cellOptions", "value": {"type": "auto", "wrapText": True}}]},
+               {"matcher": {"id": "byName", "options": "Critical/High CVEs"}, "properties": [
+                   {"id": "custom.cellOptions", "value": {"type": "color-text"}}, {"id": "color", "value": {"mode": "thresholds"}},
+                   {"id": "thresholds", "value": {"mode": "absolute", "steps": [
+                       {"color": "text", "value": None}, {"color": ORANGE, "value": 1}, {"color": RED, "value": 20}]}}]},
+               {"matcher": {"id": "byName", "options": "Lowest SCA %"}, "properties": [
+                   {"id": "custom.cellOptions", "value": {"type": "color-text"}}, {"id": "color", "value": {"mode": "thresholds"}},
+                   {"id": "thresholds", "value": {"mode": "absolute", "steps": [
+                       {"color": RED, "value": None}, {"color": YELLOW, "value": 50}, {"color": GREEN, "value": 80}]}}]}],
+    sort=[{"displayName": "Worst level", "desc": True}]), 0, 24, 11)
+_y += 11
+
+place(table(
+    "Issue details: what happened on which server",
+    [t("alerts", "table", limit=1000, ruleLevelMin=7)],
+    "Every distinct problem (rule) per server at level 7+, how often it fired and when it was last seen. "
+    + SAMPLE,
+    transformations=[
+        {"id": "groupBy", "options": {"fields": {
+            "agent": {"aggregations": [], "operation": "groupby"},
+            "rule_id": {"aggregations": [], "operation": "groupby"},
+            "rule_description": {"aggregations": [], "operation": "groupby"},
+            "rule_groups": {"aggregations": [], "operation": "groupby"},
+            "severity_level": {"aggregations": ["max"], "operation": "aggregate"},
+            "agent_id": {"aggregations": ["count"], "operation": "aggregate"},
+            "Time": {"aggregations": ["min", "max"], "operation": "aggregate"}}}},
+        {"id": "organize", "options": {
+            "indexByName": {"agent": 0, "severity_level (max)": 1, "rule_description": 2, "agent_id (count)": 3,
+                            "Time (min)": 4, "Time (max)": 5, "rule_id": 6, "rule_groups": 7},
+            "renameByName": {"agent": "Server", "severity_level (max)": "Level", "rule_description": "Issue",
+                             "agent_id (count)": "Times", "Time (min)": "First seen", "Time (max)": "Last seen",
+                             "rule_id": "Rule", "rule_groups": "Category"}}}],
+    overrides=[AGENT_LINK, level_colors("Level"),
+               {"matcher": {"id": "byName", "options": "Issue"}, "properties": [{"id": "custom.width", "value": 420}]},
+               {"matcher": {"id": "byName", "options": "Rule"}, "properties": [{"id": "links", "value": [
+                   {"title": "Rule documentation search",
+                    "url": "https://www.google.com/search?q=wazuh+rule+${__value.raw}", "targetBlank": True}]}]}],
+    sort=[{"displayName": "Level", "desc": True}]), 0, 14, 12)
+place(table(
+    "What to patch: vulnerable packages per server",
+    [t("vulnerabilities", "table", limit=1000, severity=["Critical", "High"])],
+    "Critical and high vulnerabilities grouped by server and package (up to 1000 findings). Upgrade the package to fix them.",
+    transformations=[
+        {"id": "groupBy", "options": {"fields": {
+            "agent": {"aggregations": [], "operation": "groupby"},
+            "package": {"aggregations": [], "operation": "groupby"},
+            "package_version": {"aggregations": [], "operation": "groupby"},
+            "severity": {"aggregations": [], "operation": "groupby"},
+            "cve": {"aggregations": ["count", "uniqueValues"], "operation": "aggregate"}}}},
+        {"id": "organize", "options": {
+            "indexByName": {"agent": 0, "severity": 1, "package": 2, "package_version": 3, "cve (count)": 4,
+                            "cve (uniqueValues)": 5},
+            "renameByName": {"agent": "Server", "severity": "Severity", "package": "Package",
+                             "package_version": "Installed version", "cve (count)": "CVEs",
+                             "cve (uniqueValues)": "CVE IDs"}}}],
+    overrides=[AGENT_LINK, color_text("Severity", {"Critical": RED, "High": ORANGE}),
+               {"matcher": {"id": "byName", "options": "CVE IDs"}, "properties": [
+                   {"id": "custom.cellOptions", "value": {"type": "auto", "wrapText": True}}]}],
+    sort=[{"displayName": "CVEs", "desc": True}]), 14, 10, 12)
+_y += 12
+place(table(
+    "Disconnected servers",
+    [t("agents", "table", limit=1000)],
+    "Agents that are not reporting. Their security events are NOT being collected.",
+    transformations=[
+        {"id": "filterByValue", "options": {"type": "exclude", "match": "any", "filters": [
+            {"fieldName": "status", "config": {"id": "equal", "options": {"value": "active"}}}]}},
+        {"id": "organize", "options": {"excludeByName": {"os_version": True, "wazuh_version": True},
+                                       "renameByName": {"agent_id": "ID", "agent": "Server", "status": "Status",
+                                                        "host_ip": "IP", "os": "OS", "last_keepalive": "Last seen"}}}],
+    overrides=[color_text("Status", {"disconnected": RED, "never_connected": GREY, "pending": YELLOW})],
+    sort=[{"displayName": "Last seen", "desc": False}]), 0, 12, 7)
+place(table(
+    "Failing compliance (SCA below 70%)",
+    [t("sca", "table", limit=1000)],
+    "Security Configuration Assessment policies with a score under 70%: open the Wazuh dashboard's SCA view "
+    "for the failed checks and their remediation.",
+    transformations=[
+        {"id": "filterByValue", "options": {"type": "include", "match": "any", "filters": [
+            {"fieldName": "score", "config": {"id": "lower", "options": {"value": 70}}}]}},
+        {"id": "organize", "options": {"excludeByName": {"agent_id": True, "policy_id": True, "description": True},
+                                       "renameByName": {"agent": "Server", "policy": "Policy", "score": "Score %",
+                                                        "pass": "Passed", "fail": "Failed",
+                                                        "total_checks": "Checks", "end_scan": "Last scan"}}}],
+    overrides=[AGENT_LINK, {"matcher": {"id": "byName", "options": "Score %"}, "properties": [
+        {"id": "custom.cellOptions", "value": {"type": "color-text"}}, {"id": "color", "value": {"mode": "thresholds"}},
+        {"id": "thresholds", "value": {"mode": "absolute", "steps": [
+            {"color": RED, "value": None}, {"color": YELLOW, "value": 50}]}}]}],
+    sort=[{"displayName": "Score %", "desc": False}]), 12, 12, 7)
+_y += 7
+
 # ================================================================= Threats
 row("Threats (newest 1000 alerts in range)")
 place(bars("Top agents", t("alerts", "table", limit=1000), "agent", "rule_id", SAMPLE), 0, 8, 9)
