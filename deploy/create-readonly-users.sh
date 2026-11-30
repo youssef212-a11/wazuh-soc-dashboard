@@ -44,7 +44,7 @@ print('   ', d.get('message') or d.get('status') or 'ok'); sys.exit(0 if ok else
 
 echo; echo "== Indexer: role + user + mapping"
 "${IDX_CURL[@]}" -u "$IDX_ADMIN:$IDX_ADMIN_PW" -H 'Content-Type: application/json' -X PUT "$IDX_URL/_plugins/_security/api/roles/$IDX_RO_USER" \
-  -d '{"description":"Read-only access for the SOC dashboard","cluster_permissions":["cluster_composite_ops_ro"],"index_permissions":[{"index_patterns":["wazuh-alerts-*","wazuh-states-vulnerabilities-*"],"allowed_actions":["read"]}]}' | check
+  -d '{"description":"Read-only access for the SOC dashboard","cluster_permissions":["cluster_composite_ops_ro","cluster:monitor/main"],"index_permissions":[{"index_patterns":["wazuh-alerts-*","wazuh-states-vulnerabilities-*"],"allowed_actions":["read","indices:admin/mappings/get","indices:admin/resolve/index"]}]}' | check
 "${IDX_CURL[@]}" -u "$IDX_ADMIN:$IDX_ADMIN_PW" -H 'Content-Type: application/json' -X PUT "$IDX_URL/_plugins/_security/api/internalusers/$IDX_RO_USER" \
   -d "$(json "{'password': '$IDX_RO_PW', 'description': 'SOC dashboard (read-only)'}")" | check
 "${IDX_CURL[@]}" -u "$IDX_ADMIN:$IDX_ADMIN_PW" -H 'Content-Type: application/json' -X PUT "$IDX_URL/_plugins/_security/api/rolesmapping/$IDX_RO_USER" \

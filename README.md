@@ -33,6 +33,11 @@ Severity bands match the official Wazuh dashboard: low 0–6, medium 7–11, hig
 
 See **[INSTALL-UBUNTU.md](INSTALL-UBUNTU.md)**. In short: `sudo ./deploy/install.sh`, then optionally `sudo ./deploy/setup-path.sh` to serve it at `https://SERVER/wazuh`.
 
+## Grafana
+
+A Grafana version of the dashboard (alerts read straight from the Wazuh indexer, plus optional agents, CVEs and posture panels) is in **[grafana/](grafana/README.md)**:
+`sudo ./grafana/install-grafana.sh`, or import `grafana/dashboards/wazuh-soc.json` into an existing Grafana.
+
 ## Quick start
 
 ### 1. Try it with demo data (no Wazuh needed)
