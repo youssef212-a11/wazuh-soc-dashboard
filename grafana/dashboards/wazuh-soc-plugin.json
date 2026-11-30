@@ -1,0 +1,2606 @@
+{
+  "uid": "wazuh-soc-plugin",
+  "title": "Wazuh SOC Overview (Wazuh plugin)",
+  "tags": [
+    "wazuh",
+    "security",
+    "siem"
+  ],
+  "description": "Wazuh alerts, agents, vulnerabilities, FIM and SCA via the armanfeyzi-wazuh-datasource plugin",
+  "timezone": "browser",
+  "editable": true,
+  "graphTooltip": 1,
+  "refresh": "1m",
+  "schemaVersion": 39,
+  "version": 1,
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "30s",
+      "1m",
+      "5m",
+      "15m",
+      "1h"
+    ]
+  },
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "ds",
+        "label": "Wazuh",
+        "type": "datasource",
+        "query": "armanfeyzi-wazuh-datasource",
+        "regex": "",
+        "hide": 0,
+        "current": {},
+        "refresh": 1
+      },
+      {
+        "name": "agent",
+        "label": "Agent",
+        "type": "query",
+        "datasource": {
+          "type": "armanfeyzi-wazuh-datasource",
+          "uid": "${ds}"
+        },
+        "query": "agents",
+        "definition": "agents",
+        "includeAll": true,
+        "multi": true,
+        "allValue": "All",
+        "refresh": 1,
+        "sort": 1,
+        "hide": 0,
+        "regex": "",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": []
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "row",
+      "title": "Overview",
+      "id": 1,
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "panels": []
+    },
+    {
+      "type": "stat",
+      "title": "Total alerts",
+      "description": "All alerts in the time range",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "armanfeyzi-wazuh-datasource",
+            "uid": "${ds}"
+          },
+          "dataType": "alerts",
+          "format": "stat",
+          "filters": {
+            "agentNames": [
+              "${agent:csv}"
+            ]
+          }
+        }
+      ],
+      "transformations": [],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "unit": "short",
+          "noValue": "0",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "id": 2,
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 0,
+        "y": 1
+      },
+      "datasource": {
+        "type": "armanfeyzi-wazuh-datasource",
+        "uid": "${ds}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Critical (15)",
+      "description": "Rule level 15",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "armanfeyzi-wazuh-datasource",
+            "uid": "${ds}"
+          },
+          "dataType": "alerts",
+          "format": "stat",
+          "filters": {
+            "agentNames": [
+              "${agent:csv}"
+            ],
+            "ruleLevelMin": 15
+          }
+        }
+      ],
+      "transformations": [],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "unit": "short",
+          "noValue": "0",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#dc3c3d"
+          }
+        },
+        "overrides": []
+      },
+      "id": 3,
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 3,
+        "y": 1
+      },
+      "datasource": {
+        "type": "armanfeyzi-wazuh-datasource",
+        "uid": "${ds}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "High (12-14)",
+      "description": "",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "armanfeyzi-wazuh-datasource",
+            "uid": "${ds}"
+          },
+          "dataType": "alerts",
+          "format": "stat",
+          "filters": {
+            "agentNames": [
+              "${agent:csv}"
+            ],
+            "ruleLevelMin": 12,
+            "ruleLevelMax": 14
+          }
+        }
+      ],
+      "transformations": [],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "unit": "short",
+          "noValue": "0",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#f18a59"
+          }
+        },
+        "overrides": []
+      },
+      "id": 4,
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 6,
+        "y": 1
+      },
+      "datasource": {
+        "type": "armanfeyzi-wazuh-datasource",
+        "uid": "${ds}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Medium (7-11)",
+      "description": "",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "armanfeyzi-wazuh-datasource",
+            "uid": "${ds}"
+          },
+          "dataType": "alerts",
+          "format": "stat",
+          "filters": {
+            "agentNames": [
+              "${agent:csv}"
+            ],
+            "ruleLevelMin": 7,
+            "ruleLevelMax": 11
+          }
+        }
+      ],
+      "transformations": [],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "unit": "short",
+          "noValue": "0",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#fbb315"
+          }
+        },
+        "overrides": []
+      },
+      "id": 5,
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 9,
+        "y": 1
+      },
+      "datasource": {
+        "type": "armanfeyzi-wazuh-datasource",
+        "uid": "${ds}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Auth failures",
+      "description": "Rule groups authentication_failed / authentication_failures",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "armanfeyzi-wazuh-datasource",
+            "uid": "${ds}"
+          },
+          "dataType": "alerts",
+          "format": "stat",
+          "filters": {
+            "agentNames": [
+              "${agent:csv}"
+            ],
+            "ruleGroups": [
+              "authentication_failed",
+              "authentication_failures"
+            ]
+          }
+        }
+      ],
+      "transformations": [],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "unit": "short",
+          "noValue": "0",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "id": 6,
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 12,
+        "y": 1
+      },
+      "datasource": {
+        "type": "armanfeyzi-wazuh-datasource",
+        "uid": "${ds}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "FIM events",
+      "description": "File integrity monitoring events in the time range",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "armanfeyzi-wazuh-datasource",
+            "uid": "${ds}"
+          },
+          "dataType": "fim",
+          "format": "stat",
+          "filters": {
+            "agentNames": [
+              "${agent:csv}"
+            ]
+          }
+        }
+      ],
+      "transformations": [],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "unit": "short",
+          "noValue": "0",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "id": 7,
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 15,
+        "y": 1
+      },
+      "datasource": {
+        "type": "armanfeyzi-wazuh-datasource",
+        "uid": "${ds}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Open vulnerabilities",
+      "description": "Vulnerability detector findings",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "armanfeyzi-wazuh-datasource",
+            "uid": "${ds}"
+          },
+          "dataType": "vulnerabilities",
+          "format": "stat",
+          "filters": {
+            "agentNames": [
+              "${agent:csv}"
+            ]
+          }
+        }
+      ],
+      "transformations": [],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "unit": "short",
+          "noValue": "0",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#dc3c3d"
+          }
+        },
+        "overrides": []
+      },
+      "id": 8,
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 18,
+        "y": 1
+      },
+      "datasource": {
+        "type": "armanfeyzi-wazuh-datasource",
+        "uid": "${ds}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Active agents",
+      "description": "Agents with status 'active'",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "armanfeyzi-wazuh-datasource",
+            "uid": "${ds}"
+          },
+          "dataType": "agents",
+          "format": "table",
+          "limit": 1000
+        }
+      ],
+      "transformations": [
+        {
+          "id": "filterByValue",
+          "options": {
+            "type": "include",
+            "match": "any",
+            "filters": [
+              {
+                "fieldName": "status",
+                "config": {
+                  "id": "equal",
+                  "options": {
+                    "value": "active"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "count"
+          ],
+          "fields": "/^agent_id$/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "unit": "short",
+          "noValue": "0",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#0aac23"
+          }
+        },
+        "overrides": []
+      },
+      "id": 9,
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 21,
+        "y": 1
+      },
+      "datasource": {
+        "type": "armanfeyzi-wazuh-datasource",
+        "uid": "${ds}"
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Alerts over time by severity",
+      "description": "Wazuh rule-level bands: low 0-6, medium 7-11, high 12-14, critical 15",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "armanfeyzi-wazuh-datasource",
+            "uid": "${ds}"
+          },
+          "dataType": "alerts",
+          "format": "time_series",
+          "filters": {
+            "agentNames": [
+              "${agent:csv}"
+            ],
+            "ruleLevelMin": 15
+          }
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "armanfeyzi-wazuh-datasource",
+            "uid": "${ds}"
+          },
+          "dataType": "alerts",
+          "format": "time_series",
+          "filters": {
+            "agentNames": [
+              "${agent:csv}"
+            ],
+            "ruleLevelMin": 12,
+            "ruleLevelMax": 14
+          }
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "armanfeyzi-wazuh-datasource",
+            "uid": "${ds}"
+          },
+          "dataType": "alerts",
+          "format": "time_series",
+          "filters": {
+            "agentNames": [
+              "${agent:csv}"
+            ],
+            "ruleLevelMin": 7,
+            "ruleLevelMax": 11
+          }
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "armanfeyzi-wazuh-datasource",
+            "uid": "${ds}"
+          },
+          "dataType": "alerts",
+          "format": "time_series",
+          "filters": {
+            "agentNames": [
+              "${agent:csv}"
+            ],
+            "ruleLevelMin": 0,
+            "ruleLevelMax": 6
+          }
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 90,
+            "lineWidth": 0,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "axisSoftMin": 0
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Critical (15)"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#dc3c3d"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "High (12-14)"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f18a59"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "C"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Medium (7-11)"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#fbb315"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "D"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Low (0-6)"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#6aabf1"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "id": 10,
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 5
+      },
+      "datasource": {
+        "type": "armanfeyzi-wazuh-datasource",
+        "uid": "${ds}"
+      }
+    },
+    {
+      "type": "row",
+      "title": "Threats (newest 1000 alerts in range)",
+      "id": 11,
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 13
+      },
+      "panels": []
+    },
+    {
+      "type": "bargauge",
+      "title": "Top agents",
+      "description": "Computed in Grafana from the newest 1000 alerts in the time range (plugin limit).",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "armanfeyzi-wazuh-datasource",
+            "uid": "${ds}"
+          },
+          "dataType": "alerts",
+          "format": "table",
+          "filters": {
+            "agentNames": [
+              "${agent:csv}"
+            ]
+          },
+          "limit": 1000
+        }
+      ],
+      "transformations": [
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "agent": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "rule_id": {
+                "aggregations": [
+                  "count"
+                ],
+                "operation": "aggregate"
+              }
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "rule_id (count)",
+                "desc": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "limit",
+          "options": {
+            "limitField": 10
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "rule_id (count)": "Alerts"
+            }
+          }
+        }
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": true,
+        "valueMode": "text",
+        "namePlacement": "left",
+        "sizing": "auto",
+        "reduceOptions": {
+          "calcs": [],
+          "fields": "",
+          "values": true
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#257de0"
+          }
+        },
+        "overrides": []
+      },
+      "id": 12,
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 0,
+        "y": 14
+      },
+      "datasource": {
+        "type": "armanfeyzi-wazuh-datasource",
+        "uid": "${ds}"
+      }
+    },
+    {
+      "type": "bargauge",
+      "title": "Alerts by rule level",
+      "description": "Computed in Grafana from the newest 1000 alerts in the time range (plugin limit).",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "armanfeyzi-wazuh-datasource",
+            "uid": "${ds}"
+          },
+          "dataType": "alerts",
+          "format": "table",
+          "filters": {
+            "agentNames": [
+              "${agent:csv}"
+            ]
+          },
+          "limit": 1000
+        }
+      ],
+      "transformations": [
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "severity_level": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "rule_id": {
+                "aggregations": [
+                  "count"
+                ],
+                "operation": "aggregate"
+              }
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "rule_id (count)",
+                "desc": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "limit",
+          "options": {
+            "limitField": 10
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "rule_id (count)": "Alerts"
+            }
+          }
+        }
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": true,
+        "valueMode": "text",
+        "namePlacement": "left",
+        "sizing": "auto",
+        "reduceOptions": {
+          "calcs": [],
+          "fields": "",
+          "values": true
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#257de0"
+          }
+        },
+        "overrides": []
+      },
+      "id": 13,
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 8,
+        "y": 14
+      },
+      "datasource": {
+        "type": "armanfeyzi-wazuh-datasource",
+        "uid": "${ds}"
+      }
+    },
+    {
+      "type": "bargauge",
+      "title": "Top rule group combinations",
+      "description": "Computed in Grafana from the newest 1000 alerts in the time range (plugin limit). Each bar is the full group list of a rule.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "armanfeyzi-wazuh-datasource",
+            "uid": "${ds}"
+          },
+          "dataType": "alerts",
+          "format": "table",
+          "filters": {
+            "agentNames": [
+              "${agent:csv}"
+            ]
+          },
+          "limit": 1000
+        }
+      ],
+      "transformations": [
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "rule_groups": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "rule_id": {
+                "aggregations": [
+                  "count"
+                ],
+                "operation": "aggregate"
+              }
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "rule_id (count)",
+                "desc": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "limit",
+          "options": {
+            "limitField": 10
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "rule_id (count)": "Alerts"
+            }
+          }
+        }
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": true,
+        "valueMode": "text",
+        "namePlacement": "left",
+        "sizing": "auto",
+        "reduceOptions": {
+          "calcs": [],
+          "fields": "",
+          "values": true
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#257de0"
+          }
+        },
+        "overrides": []
+      },
+      "id": 14,
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 14
+      },
+      "datasource": {
+        "type": "armanfeyzi-wazuh-datasource",
+        "uid": "${ds}"
+      }
+    },
+    {
+      "type": "table",
+      "title": "Top rules",
+      "description": "Computed in Grafana from the newest 1000 alerts in the time range (plugin limit).",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "armanfeyzi-wazuh-datasource",
+            "uid": "${ds}"
+          },
+          "dataType": "alerts",
+          "format": "table",
+          "filters": {
+            "agentNames": [
+              "${agent:csv}"
+            ]
+          },
+          "limit": 1000
+        }
+      ],
+      "transformations": [
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "rule_id": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "rule_description": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "agent": {
+                "aggregations": [
+                  "count"
+                ],
+                "operation": "aggregate"
+              },
+              "severity_level": {
+                "aggregations": [
+                  "max"
+                ],
+                "operation": "aggregate"
+              }
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "agent (count)",
+                "desc": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "limit",
+          "options": {
+            "limitField": 15
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "rule_id": 0,
+              "rule_description": 1,
+              "severity_level (max)": 2,
+              "agent (count)": 3
+            },
+            "renameByName": {
+              "rule_id": "Rule",
+              "rule_description": "Description",
+              "severity_level (max)": "Level",
+              "agent (count)": "Alerts"
+            }
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        },
+        "sortBy": []
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Level"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#6aabf1",
+                      "value": null
+                    },
+                    {
+                      "color": "#fbb315",
+                      "value": 7
+                    },
+                    {
+                      "color": "#f18a59",
+                      "value": 12
+                    },
+                    {
+                      "color": "#dc3c3d",
+                      "value": 15
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Alerts"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#257de0"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "id": 15,
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 23
+      },
+      "datasource": {
+        "type": "armanfeyzi-wazuh-datasource",
+        "uid": "${ds}"
+      }
+    },
+    {
+      "type": "row",
+      "title": "Recent alerts",
+      "id": 16,
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 33
+      },
+      "panels": []
+    },
+    {
+      "type": "table",
+      "title": "Recent alerts (level 7+)",
+      "description": "Newest 200 alerts at rule level 7 or above",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "armanfeyzi-wazuh-datasource",
+            "uid": "${ds}"
+          },
+          "dataType": "alerts",
+          "format": "table",
+          "filters": {
+            "agentNames": [
+              "${agent:csv}"
+            ],
+            "ruleLevelMin": 7
+          },
+          "limit": 200
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "agent_id": true
+            },
+            "renameByName": {
+              "agent": "Agent",
+              "rule_id": "Rule",
+              "severity_level": "Level",
+              "rule_description": "Description",
+              "rule_groups": "Groups"
+            }
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        },
+        "sortBy": [
+          {
+            "displayName": "Time",
+            "desc": true
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Level"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#6aabf1",
+                      "value": null
+                    },
+                    {
+                      "color": "#fbb315",
+                      "value": 7
+                    },
+                    {
+                      "color": "#f18a59",
+                      "value": 12
+                    },
+                    {
+                      "color": "#dc3c3d",
+                      "value": 15
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Time"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 170
+              }
+            ]
+          }
+        ]
+      },
+      "id": 17,
+      "gridPos": {
+        "h": 11,
+        "w": 24,
+        "x": 0,
+        "y": 34
+      },
+      "datasource": {
+        "type": "armanfeyzi-wazuh-datasource",
+        "uid": "${ds}"
+      }
+    },
+    {
+      "type": "row",
+      "title": "Agents",
+      "id": 18,
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 45
+      },
+      "panels": []
+    },
+    {
+      "type": "bargauge",
+      "title": "Agents by status",
+      "description": "From the Wazuh manager API",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "armanfeyzi-wazuh-datasource",
+            "uid": "${ds}"
+          },
+          "dataType": "agents",
+          "format": "table",
+          "limit": 1000
+        }
+      ],
+      "transformations": [
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "status": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "agent_id": {
+                "aggregations": [
+                  "count"
+                ],
+                "operation": "aggregate"
+              }
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "agent_id (count)",
+                "desc": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "limit",
+          "options": {
+            "limitField": 10
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "agent_id (count)": "Alerts"
+            }
+          }
+        }
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": true,
+        "valueMode": "text",
+        "namePlacement": "left",
+        "sizing": "auto",
+        "reduceOptions": {
+          "calcs": [],
+          "fields": "",
+          "values": true
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#257de0"
+          }
+        },
+        "overrides": []
+      },
+      "id": 19,
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 0,
+        "y": 46
+      },
+      "datasource": {
+        "type": "armanfeyzi-wazuh-datasource",
+        "uid": "${ds}"
+      }
+    },
+    {
+      "type": "bargauge",
+      "title": "Agents by OS",
+      "description": "From the Wazuh manager API",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "armanfeyzi-wazuh-datasource",
+            "uid": "${ds}"
+          },
+          "dataType": "agents",
+          "format": "table",
+          "limit": 1000
+        }
+      ],
+      "transformations": [
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "os": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "agent_id": {
+                "aggregations": [
+                  "count"
+                ],
+                "operation": "aggregate"
+              }
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "agent_id (count)",
+                "desc": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "limit",
+          "options": {
+            "limitField": 10
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "agent_id (count)": "Alerts"
+            }
+          }
+        }
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": true,
+        "valueMode": "text",
+        "namePlacement": "left",
+        "sizing": "auto",
+        "reduceOptions": {
+          "calcs": [],
+          "fields": "",
+          "values": true
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#257de0"
+          }
+        },
+        "overrides": []
+      },
+      "id": 20,
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 6,
+        "y": 46
+      },
+      "datasource": {
+        "type": "armanfeyzi-wazuh-datasource",
+        "uid": "${ds}"
+      }
+    },
+    {
+      "type": "table",
+      "title": "Agent inventory",
+      "description": "From the Wazuh manager API",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "armanfeyzi-wazuh-datasource",
+            "uid": "${ds}"
+          },
+          "dataType": "agents",
+          "format": "table",
+          "limit": 1000
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "agent_id": "ID",
+              "agent": "Name",
+              "status": "Status",
+              "host_ip": "IP",
+              "os": "OS",
+              "os_version": "OS version",
+              "wazuh_version": "Wazuh",
+              "last_keepalive": "Last keep-alive"
+            }
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        },
+        "sortBy": []
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "active": {
+                        "color": "#0aac23",
+                        "index": 0
+                      },
+                      "disconnected": {
+                        "color": "#dc3c3d",
+                        "index": 1
+                      },
+                      "never_connected": {
+                        "color": "#9c9c9c",
+                        "index": 2
+                      },
+                      "pending": {
+                        "color": "#fbb315",
+                        "index": 3
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "id": 21,
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 46
+      },
+      "datasource": {
+        "type": "armanfeyzi-wazuh-datasource",
+        "uid": "${ds}"
+      }
+    },
+    {
+      "type": "row",
+      "title": "Vulnerabilities",
+      "id": 22,
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 54
+      },
+      "panels": []
+    },
+    {
+      "type": "stat",
+      "title": "Critical",
+      "description": "Open critical vulnerabilities",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "armanfeyzi-wazuh-datasource",
+            "uid": "${ds}"
+          },
+          "dataType": "vulnerabilities",
+          "format": "stat",
+          "filters": {
+            "agentNames": [
+              "${agent:csv}"
+            ],
+            "severity": [
+              "Critical"
+            ]
+          }
+        }
+      ],
+      "transformations": [],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "unit": "short",
+          "noValue": "0",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#dc3c3d"
+          }
+        },
+        "overrides": []
+      },
+      "id": 23,
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 0,
+        "y": 55
+      },
+      "datasource": {
+        "type": "armanfeyzi-wazuh-datasource",
+        "uid": "${ds}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "High",
+      "description": "Open high vulnerabilities",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "armanfeyzi-wazuh-datasource",
+            "uid": "${ds}"
+          },
+          "dataType": "vulnerabilities",
+          "format": "stat",
+          "filters": {
+            "agentNames": [
+              "${agent:csv}"
+            ],
+            "severity": [
+              "High"
+            ]
+          }
+        }
+      ],
+      "transformations": [],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "unit": "short",
+          "noValue": "0",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#f18a59"
+          }
+        },
+        "overrides": []
+      },
+      "id": 24,
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 3,
+        "y": 55
+      },
+      "datasource": {
+        "type": "armanfeyzi-wazuh-datasource",
+        "uid": "${ds}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Medium",
+      "description": "Open medium vulnerabilities",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "armanfeyzi-wazuh-datasource",
+            "uid": "${ds}"
+          },
+          "dataType": "vulnerabilities",
+          "format": "stat",
+          "filters": {
+            "agentNames": [
+              "${agent:csv}"
+            ],
+            "severity": [
+              "Medium"
+            ]
+          }
+        }
+      ],
+      "transformations": [],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "unit": "short",
+          "noValue": "0",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#fbb315"
+          }
+        },
+        "overrides": []
+      },
+      "id": 25,
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 6,
+        "y": 55
+      },
+      "datasource": {
+        "type": "armanfeyzi-wazuh-datasource",
+        "uid": "${ds}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Low",
+      "description": "Open low vulnerabilities",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "armanfeyzi-wazuh-datasource",
+            "uid": "${ds}"
+          },
+          "dataType": "vulnerabilities",
+          "format": "stat",
+          "filters": {
+            "agentNames": [
+              "${agent:csv}"
+            ],
+            "severity": [
+              "Low"
+            ]
+          }
+        }
+      ],
+      "transformations": [],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "unit": "short",
+          "noValue": "0",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#6aabf1"
+          }
+        },
+        "overrides": []
+      },
+      "id": 26,
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 9,
+        "y": 55
+      },
+      "datasource": {
+        "type": "armanfeyzi-wazuh-datasource",
+        "uid": "${ds}"
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Vulnerability detections over time",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "armanfeyzi-wazuh-datasource",
+            "uid": "${ds}"
+          },
+          "dataType": "vulnerabilities",
+          "format": "time_series",
+          "filters": {
+            "agentNames": [
+              "${agent:csv}"
+            ]
+          }
+        }
+      ],
+      "options": {
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 0
+          },
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#257de0"
+          }
+        },
+        "overrides": []
+      },
+      "id": 27,
+      "gridPos": {
+        "h": 4,
+        "w": 12,
+        "x": 12,
+        "y": 55
+      },
+      "datasource": {
+        "type": "armanfeyzi-wazuh-datasource",
+        "uid": "${ds}"
+      }
+    },
+    {
+      "type": "table",
+      "title": "Top CVEs",
+      "description": "Grouped from up to 1000 findings",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "armanfeyzi-wazuh-datasource",
+            "uid": "${ds}"
+          },
+          "dataType": "vulnerabilities",
+          "format": "table",
+          "filters": {
+            "agentNames": [
+              "${agent:csv}"
+            ]
+          },
+          "limit": 1000
+        }
+      ],
+      "transformations": [
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "cve": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "severity": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "package": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "agent_id": {
+                "aggregations": [
+                  "count"
+                ],
+                "operation": "aggregate"
+              }
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "agent_id (count)",
+                "desc": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "limit",
+          "options": {
+            "limitField": 20
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "cve": "CVE",
+              "severity": "Severity",
+              "package": "Package",
+              "agent_id (count)": "Affected agents"
+            }
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        },
+        "sortBy": []
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Severity"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Critical": {
+                        "color": "#dc3c3d",
+                        "index": 0
+                      },
+                      "High": {
+                        "color": "#f18a59",
+                        "index": 1
+                      },
+                      "Medium": {
+                        "color": "#fbb315",
+                        "index": 2
+                      },
+                      "Low": {
+                        "color": "#6aabf1",
+                        "index": 3
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CVE"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open in NVD",
+                    "url": "https://nvd.nist.gov/vuln/detail/${__value.raw}",
+                    "targetBlank": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "id": 28,
+      "gridPos": {
+        "h": 10,
+        "w": 14,
+        "x": 0,
+        "y": 59
+      },
+      "datasource": {
+        "type": "armanfeyzi-wazuh-datasource",
+        "uid": "${ds}"
+      }
+    },
+    {
+      "type": "bargauge",
+      "title": "Most vulnerable agents",
+      "description": "Findings per agent, from up to 1000 findings",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "armanfeyzi-wazuh-datasource",
+            "uid": "${ds}"
+          },
+          "dataType": "vulnerabilities",
+          "format": "table",
+          "filters": {
+            "agentNames": [
+              "${agent:csv}"
+            ]
+          },
+          "limit": 1000
+        }
+      ],
+      "transformations": [
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "agent": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "cve": {
+                "aggregations": [
+                  "count"
+                ],
+                "operation": "aggregate"
+              }
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "cve (count)",
+                "desc": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "limit",
+          "options": {
+            "limitField": 10
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "cve (count)": "Alerts"
+            }
+          }
+        }
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": true,
+        "valueMode": "text",
+        "namePlacement": "left",
+        "sizing": "auto",
+        "reduceOptions": {
+          "calcs": [],
+          "fields": "",
+          "values": true
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#dc3c3d"
+          }
+        },
+        "overrides": []
+      },
+      "id": 29,
+      "gridPos": {
+        "h": 10,
+        "w": 10,
+        "x": 14,
+        "y": 59
+      },
+      "datasource": {
+        "type": "armanfeyzi-wazuh-datasource",
+        "uid": "${ds}"
+      }
+    },
+    {
+      "type": "row",
+      "title": "File integrity & compliance",
+      "id": 30,
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 69
+      },
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "FIM events over time",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "armanfeyzi-wazuh-datasource",
+            "uid": "${ds}"
+          },
+          "dataType": "fim",
+          "format": "time_series",
+          "filters": {
+            "agentNames": [
+              "${agent:csv}"
+            ]
+          }
+        }
+      ],
+      "options": {
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 0
+          },
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#257de0"
+          }
+        },
+        "overrides": []
+      },
+      "id": 31,
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 70
+      },
+      "datasource": {
+        "type": "armanfeyzi-wazuh-datasource",
+        "uid": "${ds}"
+      }
+    },
+    {
+      "type": "table",
+      "title": "Recent file changes",
+      "description": "Newest 100 FIM events",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "armanfeyzi-wazuh-datasource",
+            "uid": "${ds}"
+          },
+          "dataType": "fim",
+          "format": "table",
+          "filters": {
+            "agentNames": [
+              "${agent:csv}"
+            ]
+          },
+          "limit": 100
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "agent_id": true
+            },
+            "renameByName": {
+              "agent": "Agent",
+              "path": "Path",
+              "event": "Event",
+              "user": "User",
+              "description": "Description"
+            }
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        },
+        "sortBy": [
+          {
+            "displayName": "Time",
+            "desc": true
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "id": 32,
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 70
+      },
+      "datasource": {
+        "type": "armanfeyzi-wazuh-datasource",
+        "uid": "${ds}"
+      }
+    },
+    {
+      "type": "table",
+      "title": "SCA compliance scores",
+      "description": "Latest Security Configuration Assessment per agent and policy",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "armanfeyzi-wazuh-datasource",
+            "uid": "${ds}"
+          },
+          "dataType": "sca",
+          "format": "table",
+          "filters": {
+            "agentNames": [
+              "${agent:csv}"
+            ]
+          },
+          "limit": 100
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "agent_id": true,
+              "policy_id": true
+            },
+            "renameByName": {
+              "agent": "Agent",
+              "policy": "Policy",
+              "description": "Description",
+              "score": "Score %",
+              "pass": "Pass",
+              "fail": "Fail",
+              "total_checks": "Checks",
+              "end_scan": "Last scan"
+            }
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        },
+        "sortBy": [
+          {
+            "displayName": "Score %",
+            "desc": false
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Score %"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 100
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#dc3c3d",
+                      "value": null
+                    },
+                    {
+                      "color": "#fbb315",
+                      "value": 50
+                    },
+                    {
+                      "color": "#0aac23",
+                      "value": 80
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "id": 33,
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 78
+      },
+      "datasource": {
+        "type": "armanfeyzi-wazuh-datasource",
+        "uid": "${ds}"
+      }
+    }
+  ]
+}

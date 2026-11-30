@@ -19,6 +19,32 @@ Requirements: Grafana **10.4+**, plugin `grafana-opensearch-datasource`, and plu
 
 ---
 
+## Option 0: You already use the "Wazuh" plugin (armanfeyzi-wazuh-datasource)
+
+Use **`dashboards/wazuh-soc-plugin.json`** (33 panels). It runs entirely on that data source, so no OpenSearch or Infinity setup is needed.
+
+1. In Grafana go to *Dashboards → New → Import → Upload dashboard JSON file* and pick `grafana/dashboards/wazuh-soc-plugin.json`. Click **Import**.
+2. At the top of the dashboard, the **Wazuh** selector picks your Wazuh data source (e.g. `armanfeyzi-wazuh-datasource`) automatically. **Agent** filters every panel.
+
+| Section | Panels |
+|---|---|
+| Overview | Total, critical, high, medium alerts, auth failures, FIM events, open vulnerabilities, active agents |
+| Timeline | Alerts over time stacked by severity |
+| Threats | Top agents, alerts by rule level, rule group combinations, top rules |
+| Recent alerts | Newest 200 alerts at level 7+ |
+| Agents | By status, by OS, full inventory with coloured status |
+| Vulnerabilities | Critical, high, medium, low counts, detections over time, top CVEs (link to NVD), most vulnerable agents |
+| FIM & SCA | File changes over time, recent changes, SCA compliance score per agent and policy |
+
+Limits of that plugin (v0.2.13):
+- It has no server-side "top N". The Threats and Top CVEs panels therefore group the **newest 1000** alerts or findings in the time range, which is the plugin's maximum. Every other counter covers the full range.
+- It doesn't return MITRE ATT&CK, source IP, user or full log fields. For those panels use `dashboards/wazuh-soc.json` (Option 1 or 2).
+- Its only TLS option is "Skip TLS verify". With that on, the Wazuh passwords it sends can be intercepted on the network. Use read-only accounts (`deploy/create-readonly-users.sh`), not `admin` / `wazuh-wui`.
+
+Rebuild after changes: `python3 grafana/build_plugin_dashboard.py`
+
+---
+
 ## Option 1: Installer (Ubuntu, Grafana on the same server as the SOC dashboard)
 
 ```bash
