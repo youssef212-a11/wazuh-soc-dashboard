@@ -11,7 +11,7 @@ const state = { range: "24h", agent: "", minLevel: 0, q: "", timer: null, charts
 let agentsCache = [];
 
 async function api(path, params = {}) {
-  const u = new URL(path, location.origin);
+  const u = new URL(path, document.baseURI);  // relative: works at / and under a sub-path like /wazuh/
   Object.entries(params).forEach(([k, v]) => v !== "" && v != null && u.searchParams.set(k, v));
   const r = await fetch(u, { credentials: "same-origin" });
   if (!r.ok) throw new Error(`${path}: ${r.status} ${(await r.text()).slice(0, 300)}`);
@@ -111,7 +111,7 @@ function renderPosture(items, mode) {
 function setAgent(name) { state.agent = name; $("#agent").value = name; load(); window.scrollTo({ top: 0, behavior: "smooth" }); }
 
 async function loadAlerts() {
-  try { renderAlerts(await api("/api/alerts", { range: state.range, agent: state.agent, min_level: state.minLevel, q: state.q, size: 100 })); }
+  try { renderAlerts(await api("api/alerts", { range: state.range, agent: state.agent, min_level: state.minLevel, q: state.q, size: 100 })); }
   catch (e) { showErr(e); }
 }
 function showErr(e) { const el = $("#err"); el.style.display = "block"; el.innerHTML = `<b>Error talking to Wazuh:</b> ${esc(e.message)}`; }
@@ -119,7 +119,7 @@ function showErr(e) { const el = $("#err"); el.style.display = "block"; el.inner
 async function load() {
   $("#err").style.display = "none";
   const p = { range: state.range, agent: state.agent, min_level: state.minLevel };
-  const [ov, ag, vu] = await Promise.allSettled([api("/api/overview", p), api("/api/agents"), api("/api/vulnerabilities", { agent: state.agent })]);
+  const [ov, ag, vu] = await Promise.allSettled([api("api/overview", p), api("api/agents"), api("api/vulnerabilities", { agent: state.agent })]);
   [ov, ag, vu].filter(r => r.status === "rejected").forEach(r => showErr(r.reason));
 
   if (ov.status === "fulfilled") {
@@ -186,7 +186,7 @@ $("#theme").onclick = () => { const r = document.documentElement;
   r.dataset.theme = dark ? "light" : "dark"; try { localStorage.setItem("theme", r.dataset.theme); } catch {} load(); };
 try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
 
-api("/api/status").then(s => {
+api("api/status").then(s => {
   $("#mode").textContent = s.mode === "live" ? "LIVE" : "DEMO DATA"; $("#mode").classList.toggle("live", s.mode === "live");
   $("#mgr").textContent = `${s.manager.name || ""} · Wazuh ${s.manager.version || ""}`;
   renderPosture(s.posture || [], s.mode);

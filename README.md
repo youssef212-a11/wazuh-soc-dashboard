@@ -31,7 +31,7 @@ Severity bands match the official Wazuh dashboard: low 0–6, medium 7–11, hig
 
 ## Install on Ubuntu
 
-See **[INSTALL-UBUNTU.md](INSTALL-UBUNTU.md)**. In short: `sudo ./deploy/install.sh`
+See **[INSTALL-UBUNTU.md](INSTALL-UBUNTU.md)**. In short: `sudo ./deploy/install.sh`, then optionally `sudo ./deploy/setup-path.sh` to serve it at `https://SERVER/wazuh`.
 
 ## Quick start
 

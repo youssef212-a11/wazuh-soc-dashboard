@@ -98,6 +98,21 @@ sudo WAZUH_API_URL=https://10.0.0.5:55000 WAZUH_API_USER=socdash WAZUH_API_PASSW
      INDEXER_CA_FILE=/root/root-ca.pem ./deploy/install.sh
 ```
 
+### Serve it at `https://SERVER_IP/wazuh` (port 443, next to other apps)
+```bash
+sudo ./deploy/setup-path.sh
+```
+The script checks what owns port 443 and acts accordingly:
+
+| Port 443 is used by | What the script does |
+|---|---|
+| Nothing | Creates an nginx HTTPS site on 443 and redirects `/` to `/wazuh/` |
+| **nginx** (e.g. OpenCTI or another app behind nginx) | Adds only `/wazuh` to that site, after asking you. A backup goes to `/etc/wazuh-soc-dashboard/nginx-backups/`. The other app's pages are not changed |
+| A Docker container | Stops and explains the options (nginx can't route paths for a container that owns 443) |
+| The official Wazuh dashboard (`node`) | Stops and shows how to move it behind nginx, or use a separate port |
+
+Use a different path with `sudo PATH_PREFIX=/soc ./deploy/setup-path.sh`, and undo with `sudo ./deploy/setup-path.sh --remove`. The dashboard also stays available on its own port (e.g. `:8443`).
+
 ---
 
 ## Method B: Docker
@@ -138,6 +153,7 @@ sudo docker compose up -d --build
 | Show dashboard password | `sudo grep DASHBOARD_PASSWORD /etc/wazuh-soc-dashboard/dashboard.env` |
 | Use a real TLS certificate | Replace `/etc/wazuh-soc-dashboard/tls/server.crt` and `server.key`, then run `sudo systemctl reload nginx` |
 | Health check | `curl -s http://127.0.0.1:8080/healthz` |
+| Which app answers a URL | `curl -sk -D- -o /dev/null https://SERVER_IP/wazuh/` shows `realm="soc-dashboard"` for this dashboard (use GET, not `curl -I`) |
 
 ## Troubleshooting
 
